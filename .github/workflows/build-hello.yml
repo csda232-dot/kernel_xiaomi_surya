@@ -16,15 +16,15 @@ jobs:
           cp config_gilver .config
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- prepare modules_prepare -j4
-          mkdir -p hello_mod
-          cp hello.c hello_mod/
-          echo 'obj-m += hello.o' > hello_mod/Kbuild
-          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M=$PWD/hello_mod modules -j4
-          ls -lh hello_mod/hello.ko
-          modinfo hello_mod/hello.ko || true
+          mkdir -p /tmp/hello_mod
+          cp hello.c /tmp/hello_mod/
+          echo 'obj-m += hello.o' > /tmp/hello_mod/Kbuild
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M=/tmp/hello_mod modules -j4
+          ls -lh /tmp/hello_mod/hello.ko
+          modinfo /tmp/hello_mod/hello.ko || true
 
       - name: Upload hasil .ko
         uses: actions/upload-artifact@v4
         with:
           name: hello-ko-gilver
-          path: hello_mod/hello.ko
+          path: /tmp/hello_mod/hello.ko
