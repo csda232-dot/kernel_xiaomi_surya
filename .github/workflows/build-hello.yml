@@ -1,0 +1,28 @@
+name: Build Hello Tamu
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt update
+          sudo apt install -y gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev
+
+      - name: Siapin KTP + Compile Tamu
+        run: |
+          cp config_gilver .config
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- prepare modules_prepare -j4
+          echo 'obj-m += hello.o' > Kbuild
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M=$PWD modules -j4
+          ls -lh hello.ko
+          modinfo hello.ko || true
+
+      - name: Upload hasil .ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-ko-gilver
+          path: hello.ko
