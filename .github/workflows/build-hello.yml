@@ -13,13 +13,13 @@ jobs:
 
       - name: Siapin KTP + Compile Tamu
         run: |
-          cp config_gilver .config
-          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
-          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- prepare modules_prepare -j4
-          mkdir -p /tmp/hello_mod
+          mkdir -p /tmp/kbuild /tmp/hello_mod
+          cp config_gilver /tmp/kbuild/.config
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=/tmp/kbuild olddefconfig
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=/tmp/kbuild modules_prepare -j4
           cp hello.c /tmp/hello_mod/
           echo 'obj-m += hello.o' > /tmp/hello_mod/Kbuild
-          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M=/tmp/hello_mod modules -j4
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -C /tmp/kbuild M=/tmp/hello_mod modules -j4
           ls -lh /tmp/hello_mod/hello.ko
           modinfo /tmp/hello_mod/hello.ko || true
 
