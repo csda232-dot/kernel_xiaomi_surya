@@ -14,9 +14,7 @@ jobs:
       - name: Siapin KTP + Compile Tamu
         run: |
           mkdir -p /tmp/kbuild /tmp/hello_mod
-          cp config_hp.txt /tmp/kbuild/.config
-          scripts/config --file /tmp/kbuild/.config --disable LOCALVERSION_AUTO
-         scripts/config --file /tmp/kbuild/.config --set-str LOCALVERSION "-Gilver"
+          cp config_hp.txt /tmp/kbuild/.config && scripts/config --file /tmp/kbuild/.config --disable LOCALVERSION_AUTO && scripts/config --file /tmp/kbuild/.config --set-str LOCALVERSION "-Gilver"
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=/tmp/kbuild olddefconfig
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=/tmp/kbuild modules_prepare -j4
           cp hello.c /tmp/hello_mod/
